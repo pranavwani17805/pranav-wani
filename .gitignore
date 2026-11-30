@@ -1,3 +1,4 @@
+# data pack must never be committed
 ridgeline_data_pack*/
 *.zip
 data/
