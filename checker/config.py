@@ -30,3 +30,8 @@ SPIKE_JUMP = {"temp_c": 15.0}       # isolated sample this far from its neighbou
 SENTINEL_TEMPS = (-40.0, 85.0)      # classic sensor error / power-on values (e.g. DS18B20 reads 85 on reset)
 
 EPISODE_BRIDGE_SAMPLES = 18         # join bad stretches separated by <= 3 h into one episode
+
+# ---- step 4 (GPS) -------------------------------------------------------------
+ALT_TOL_M = 50                      # GGA altitude vs install-sheet elevation
+GPS_CS_MIN_RATE = 0.02              # checksum-failure rate worth a mention...
+GPS_CS_FACTOR = 3.0                 # ...and at least this many times the network median

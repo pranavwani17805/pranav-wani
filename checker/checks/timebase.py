@@ -39,5 +39,5 @@ def run(station, all_stations, cfg):
         else:
             off = (t[j - 1] + pd.Timedelta(minutes=iv) - t[j]).total_seconds() / 60
             out.append(Flag(station.id, "all", b0, b1, f"clock stepped back {hours(off)}", "correct",
-                            f"Time jumps back {hours(off - iv)} at {fmt_ts(t[j-1])} and {len(common)} timestamps then repeat with different values ({same:.0%} identical); add {hours(off)} to every timestamp in this block (confirm against GPS)."))
+                            f"Time jumps back {hours(off - iv)} at {fmt_ts(t[j-1])} and {len(common)} timestamps then repeat with different values ({same:.0%} identical); add {hours(off)} to every timestamp in this block."))
     return out

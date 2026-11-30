@@ -44,3 +44,20 @@ def write_flags(flags, path, valid_channels):
         w.writeheader()
         for f in flags:
             w.writerow(asdict(f))
+
+
+def merge_clock_flags(flags):
+    """A clock fault can be seen twice: as repeated timestamps (timebase) and as an offset
+    against GPS (clock). Merge overlapping 'clock' flags of one station into one row."""
+    clock = sorted([f for f in flags if f.issue.lower().startswith("clock")], key=lambda f: (f.station_id, f.start_utc))
+    rest = [f for f in flags if not f.issue.lower().startswith("clock")]
+    merged = []
+    for f in clock:
+        if merged and merged[-1].station_id == f.station_id and f.start_utc <= merged[-1].end_utc:
+            m = merged[-1]
+            base = m if "stepped" in m.issue else (f if "stepped" in f.issue else m)
+            merged[-1] = Flag(m.station_id, "all", min(m.start_utc, f.start_utc), max(m.end_utc, f.end_utc),
+                              base.issue, "correct", f"{base.note} {(f if base is m else m).note}")
+        else:
+            merged.append(f)
+    return rest + merged

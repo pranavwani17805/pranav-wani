@@ -2,7 +2,7 @@ import argparse
 import sys
 from . import config
 from .io import load_pack
-from .flags import write_flags
+from .flags import write_flags, merge_clock_flags
 from .checks import CHECKS
 
 
@@ -26,6 +26,7 @@ def main(argv=None) -> int:
             except Exception as e:      # one broken check must not kill the run
                 print(f"warning: {check.__module__} failed on {st.id}: {e}", file=sys.stderr)
 
+    flags = merge_clock_flags(flags)
     write_flags(flags, args.out, config.CHANNELS)
 
     print(f"{len(stations)} stations, {len(flags)} flags -> {args.out}")

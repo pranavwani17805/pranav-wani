@@ -46,3 +46,39 @@ def test_flatline_and_spike():
     rows[5][1] = -40.0
     f = range_physics.run(_station(rows), {}, config)
     assert any(x.issue == "spike / error code" for x in f)
+
+
+# ---- step 4 ----
+from checker.checks import clock, position
+from checker.flags import merge_clock_flags
+
+
+def _gps_station(meta_lat, off_hours=0, n=30):
+    ts = pd.date_range("2025-03-01", periods=n, freq="h")
+    rows = []
+    for t in ts:
+        g = t + pd.Timedelta(hours=off_hours)
+        rows.append({"type": "RMC", "checksum_ok": True, "time": g.strftime("%H%M%S.00"), "status": "A",
+                     "lat": 39.7540, "lon": -104.8957, "date": g.strftime("%d%m%y"),
+                     "logger_ts": t.strftime("%Y-%m-%d %H:%M:00")})
+    st = Station("T1", {"lat": meta_lat, "lon": -104.8957, "elevation_m": 1644, "logger_interval_min": 10}, pd.DataFrame())
+    st.gps = pd.DataFrame(rows)
+    return st
+
+
+def test_clock_offset_from_gps():
+    f = clock.run(_gps_station(39.754, off_hours=6), {}, config)
+    assert len(f) == 1 and "6 h" in f[0].issue
+
+
+def test_position_typo_detected():
+    st = _gps_station(39.57)
+    f = position.run(st, {"T1": st}, config)
+    assert f and "digits swapped: 39.75" in f[0].note
+
+
+def test_merge_keeps_one_clock_row():
+    a = timebase_flag = __import__("checker.flags", fromlist=["Flag"]).Flag("S1", "all", "2025-03-24 10:10", "2025-04-11 17:50", "clock stepped back 6 h", "correct", "A.")
+    b = __import__("checker.flags", fromlist=["Flag"]).Flag("S1", "all", "2025-03-24 11:00", "2025-04-11 17:00", "clock offset 6 h", "correct", "B.")
+    m = merge_clock_flags([a, b])
+    assert len(m) == 1 and m[0].start_utc == "2025-03-24 10:10"
