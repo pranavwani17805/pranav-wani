@@ -1,0 +1,8 @@
+ridgeline_data_pack*/
+*.zip
+data/
+gps/
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
